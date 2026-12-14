@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import { cetakLaporanPdf } from './laporanPdf'
 import { 
+  ArrowLeft,
   Building2, 
   Package, 
   Plus, 
@@ -466,13 +468,30 @@ const handleMultipleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) 
               <Clock className="h-3.5 w-3.5 text-sky-500" />
               <span>Update: <span className="font-bold text-slate-800">{lastUpdate}</span></span>
             </div>
-            <button 
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-indigo-950 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer"
-            >
-              <Printer className="h-3.5 w-3.5 text-sky-400" />
-              <span>Cetak Laporan</span>
-            </button>
+            <details className="relative">
+              <summary className="list-none inline-flex items-center gap-1.5 bg-slate-900 hover:bg-indigo-950 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer">
+                <Printer className="h-3.5 w-3.5 text-sky-400" />
+                <span>Cetak Laporan ▾</span>
+              </summary>
+              <div className="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-30">
+                {allCategoryNames.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.closest('details')?.removeAttribute('open')
+                      cetakLaporanPdf(
+                        cat === 'Semua Kategori' ? items : items.filter(i => i.category === cat),
+                        { kategori: cat, status: 'Semua', pencarian: '', daftarKategori: categories.map(c => c.name) }
+                      )
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </details>
           </div>
         </header>
 
@@ -886,13 +905,13 @@ const handleMultipleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) 
       {previewImages.length > 0 && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex justify-center items-center p-4 z-50">
           <div className="relative max-w-3xl w-full bg-white rounded-2xl p-4 flex flex-col items-center">
-            <button 
+            <button
+              type="button"
               onClick={() => setPreviewImages([])}
-              className="absolute top-4 right-4 bg-slate-900 text-white p-2 rounded-full cursor-pointer"
+              className="self-start mb-3 inline-flex items-center gap-1.5 bg-slate-900 hover:bg-indigo-950 text-white px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"
             >
-
-              
-              <X className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
+              <span>Kembali</span>
             </button>
 
             <div className="relative w-full h-[60vh] flex items-center justify-center bg-slate-900 rounded-xl overflow-hidden">
